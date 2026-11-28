@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<!-- build: snap-tin-tester-v1 -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Snap tin tester</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div>
+        <a class="lib" href="../" data-htmlpreview="https://htmlpreview.github.io/?https://github.com/mathoose/public-playground/blob/cursor/snap-tin-tester-1396/3d-printing/index.html">← 3D printing library</a>
+        <h1>Snap tin tester</h1>
+      </div>
+      <div class="header-meta">
+        <div class="header-saves"></div>
+        <p class="version">v1 · Nov 27, 2026</p>
+      </div>
+    </header>
+    <div class="stage">
+      <canvas id="view"></canvas>
+      <div class="hint" id="hint">Drag to orbit · pinch or scroll to zoom</div>
+      <div class="view-bar">
+        <button type="button" class="chip active" data-view="iso">Iso</button>
+        <button type="button" class="chip" data-view="top">Top</button>
+        <button type="button" class="chip" data-view="side">Side</button>
+        <button type="button" class="chip" data-view="pull">Pull</button>
+      </div>
+      <button type="button" class="view-btn" id="resetView">Reset view</button>
+    </div>
+    <aside class="panel">
+      <details class="settings-group" open>
+        <summary>From the reel</summary>
+        <div class="group-body">
+          <p class="group-note">
+            <a href="https://www.instagram.com/reel/DgOS-DpRwKB/">zaky.labs reel</a>
+            — “Snap clips, done easy.”
+            The lid in that frame is marked Ø 52.25 mm. Print the tester open, fold the lid over the hinge, and the hook snaps over the lip.
+          </p>
+          <ol class="steps">
+            <li value="1">Tolerances. A round body and a lid joined by a thin living-hinge strap. The lid has a hooked bead that snaps over a rounded lip on the body.</li>
+            <li value="2">Sweep the lip as a single path, perpendicular, join. The handwritten callout on the lip is 1.5 mm. The dialog shows distance 0.08 and taper 0.</li>
+            <li value="3">Fillets on the lip so it snaps on instead of catching a sharp edge.</li>
+            <li value="4">Mirror, so the hinge tab is symmetric.</li>
+            <li value="5">Sketch the back of the lip: 3.40 mm back and 1 mm thick.</li>
+            <li value="7">An arch (D-shaped) cut through the body wall, a finger pull.</li>
+          </ol>
+        </div>
+      </details>
+
+      <details class="settings-group" open>
+        <summary>Size</summary>
+        <div class="group-body">
+          <p class="group-note">Diameter is the outside of the body lip, the Ø written on the lid in the reel. Cup height is how tall the tester stands. Both sit on the bed, openings up.</p>
+          <div class="row">
+            <label for="diameter">Diameter</label>
+            <output id="diameter-out"></output>
+            <input id="diameter" type="range" min="36" max="80" step="0.05" value="52.25" data-unit="mm" />
+          </div>
+          <div class="row">
+            <label for="cupH">Cup height</label>
+            <output id="cupH-out"></output>
+            <input id="cupH" type="range" min="12" max="32" step="0.5" value="16" data-unit="mm" />
+          </div>
+        </div>
+      </details>
+
+      <details class="settings-group" open>
+        <summary>Lip</summary>
+        <div class="group-body">
+          <p class="group-note">Lip is the round on the catch, 1.5 mm across. Distance is the 0.08 mm gap in the sweep dialog. Taper stays 0, so the face is straight and the fillets do the snapping. Back and thickness are the sketch on the back of the lip.</p>
+          <div class="row">
+            <label for="lip">Lip</label>
+            <output id="lip-out"></output>
+            <input id="lip" type="range" min="0.8" max="2.4" step="0.05" value="1.5" data-unit="mm" />
+          </div>
+          <div class="row">
+            <label for="distance">Distance</label>
+            <output id="distance-out"></output>
+            <input id="distance" type="range" min="0" max="0.6" step="0.01" value="0.08" data-unit="mm" />
+          </div>
+          <div class="row">
+            <label for="taper">Taper</label>
+            <output id="taper-out"></output>
+            <input id="taper" type="range" min="0" max="12" step="0.5" value="0" data-unit="°" />
+          </div>
+          <div class="row">
+            <label for="back">Back of lip</label>
+            <output id="back-out"></output>
+            <input id="back" type="range" min="2.4" max="6" step="0.05" value="3.4" data-unit="mm" />
+          </div>
+          <div class="row">
+            <label for="thick">Thickness</label>
+            <output id="thick-out"></output>
+            <input id="thick" type="range" min="0.8" max="2.2" step="0.05" value="1" data-unit="mm" />
+          </div>
+        </div>
+      </details>
+
+      <details class="settings-group" open>
+        <summary>Hinge and pull</summary>
+        <div class="group-body">
+          <p class="group-note">The hinge tab is mirrored, so it is the same on both sides of the strap. The strap itself is the thin living hinge, flat across the top. The finger pull is the D-shaped arch in the body wall, opposite the hinge.</p>
+          <div class="row">
+            <label for="hingeT">Hinge thickness</label>
+            <output id="hingeT-out"></output>
+            <input id="hingeT" type="range" min="0.4" max="1.2" step="0.05" value="0.6" data-unit="mm" />
+          </div>
+          <div class="row">
+            <label for="hingeL">Hinge length</label>
+            <output id="hingeL-out"></output>
+            <input id="hingeL" type="range" min="3" max="10" step="0.5" value="5" data-unit="mm" />
+          </div>
+          <div class="row">
+            <label for="hingeW">Hinge width</label>
+            <output id="hingeW-out"></output>
+            <input id="hingeW" type="range" min="8" max="22" step="0.5" value="14" data-unit="mm" />
+          </div>
+          <div class="row">
+            <label for="pullW">Finger pull width</label>
+            <output id="pullW-out"></output>
+            <input id="pullW" type="range" min="8" max="22" step="0.5" value="14" data-unit="mm" />
+          </div>
+          <div class="row">
+            <label for="pullH">Finger pull height</label>
+            <output id="pullH-out"></output>
+            <input id="pullH" type="range" min="4" max="14" step="0.5" value="8" data-unit="mm" />
+          </div>
+        </div>
+      </details>
+
+      <details class="settings-group" open>
+        <summary>Test export</summary>
+        <div class="group-body">
+          <p class="log-label">Prompt</p>
+          <pre class="prompt" id="prompt-text"></pre>
+          <p class="log-label">Numbers marked on the test piece</p>
+          <p class="marked" id="marked-now"></p>
+          <p class="group-note">Those digits are cut into the floor, so a printed tester still shows which lip, gap, taper, back, and thickness it used.</p>
+          <p class="log-label">Download log</p>
+          <ol class="download-log" id="download-log"></ol>
+          <div class="actions">
+            <button type="button" class="wide" id="download">Download this STL</button>
+            <button type="button" class="secondary" id="copy-log">Copy log</button>
+            <button type="button" class="secondary" id="reset">Reset</button>
+          </div>
+          <div class="ready" id="exportLinks">
+            <a href="snap-tin-tester.stl" download>snap-tin-tester.stl</a>
+          </div>
+          <div id="readout" class="readout"></div>
+          <p class="status" id="status"></p>
+          <p class="notes">
+            One piece. Print it <b>lid open</b>, the living hinge <b>flat</b>, <b>no supports</b>.
+            The hinge tab runs down to the bed on each cup so the thin strap only bridges a few millimeters.
+            PLA, 0.2 mm layers. A 0.6 mm hinge is three layers. Fold the lid over until the hook snaps past the round lip. The arch is the finger pull.
+          </p>
+        </div>
+      </details>
+      <p class="foot" id="app-version">Snap tin tester v1 · Nov 27, 2026</p>
+    </aside>
+  </div>
+  <script src="./app.bundle.js"></script>
+  <script>
+    if (location.hostname.indexOf("htmlpreview") !== -1 || location.protocol === "file:") {
+      var a = document.querySelector("a.lib");
+      if (a && a.getAttribute("data-htmlpreview")) a.href = a.getAttribute("data-htmlpreview");
+    }
+  </script>
+</body>
+</html>
