@@ -24,10 +24,11 @@ Browser apps for parts you can customize and download as STL.
 | [`../pumpkin-lantern/`](../pumpkin-lantern/) | Pumpkin lantern: drop in the With Hole file, resize the bottom opening to a flat LED, and cut a round cord hole |
 | [`../snap-tin-tester/`](../snap-tin-tester/) | Snap tin tester: round body and lid on a living hinge, 1.5 mm rounded lip, D-shaped finger pull, reel numbers cut into the floor |
 | [`../lid-testers/`](../lid-testers/) | Lid testers: screw cap, flip-top, snap-fit, bayonet, and a sliding lid. One small print each, no supports |
+| [`../gridshelf/`](../gridshelf/) | GridShelf: modular cabinet shelf on a 20 mm grid, press-fit legs, fit-test strip |
 | [`lamp.html`](lamp.html) | Shade list for BambooSegD / Bambu LED Lamp Kit-001 |
 | [`../private/`](../private/) | PIN-locked personal-use models (encrypted vault; see its README) |
 
-On the live site those are `/bubble-frame/`, `/clip/`, `/striped-frame/`, `/photive-snap-box/`, `/henson-razor-tool/`, `/power-bank-wrap/`, `/paddington-tag/`, `/gingerbread-switch/`, `/baroque-frame/`, `/costco-bin-lock/`, `/coaster-base/`, `/poop-bag-holder/`, `/bone-side-bag/`, `/pumpkin-lantern/`, `/snap-tin-tester/`, `/lid-testers/`, `/lamp.html`, and `/private/` (behind the small lock in the footer).
+On the live site those are `/bubble-frame/`, `/clip/`, `/striped-frame/`, `/photive-snap-box/`, `/henson-razor-tool/`, `/power-bank-wrap/`, `/paddington-tag/`, `/gingerbread-switch/`, `/baroque-frame/`, `/costco-bin-lock/`, `/coaster-base/`, `/poop-bag-holder/`, `/bone-side-bag/`, `/pumpkin-lantern/`, `/snap-tin-tester/`, `/lid-testers/`, `/gridshelf/`, `/lamp.html`, and `/private/` (behind the small lock in the footer).
 
 ## Add another app
 
