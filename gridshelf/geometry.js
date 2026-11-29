@@ -1,23 +1,21 @@
-// GridShelf v4 geometry - exact JS port of build.py (all dimensions in mm).
+// GridShelf v4.1 geometry - exact JS port of build.py (all dimensions in mm).
 // Pure functions on top of manifold-3d; `makeGeometry(wasm)` gets the initialised wasm module.
 import GLYPHS from "./glyphs.json" with { type: "json" };
 
 export const APP_NAME = "GridShelf";
-export const APP_VERSION = "1 · Nov 28, 2026";
-export const APP_VERSION_TAG = "v1";
+export const APP_VERSION = "2 · Nov 29, 2026";
+export const APP_VERSION_TAG = "v2";
 export const ETSY_SHOP_URL = "https://www.etsy.com/shop/Mathoose3Dprints";
 
 /**
- * Leg-type registry. Add new entries here (e.g. base / base_corner) and the
- * designer radios, qty limits, filenames, and geometry dispatch pick them up.
- * `geom` flags are passed through to makeGeometry builders; `placement` controls
- * how many legs can sit on a shelf ("fill" = any cell, "corners" = corner cells).
+ * Leg-type registry. Radios, qty limits, filenames, and geometry dispatch
+ * all read from this list — add entries (and geom flags) for new variants.
  */
 export const LEG_TYPES = [
   {
     id: "standard",
     label: "Standard",
-    hint: "18×18 column, centred on any hole",
+    hint: "18×18 column, peg both ends, centred on any hole",
     placement: "fill",
     geom: { cornerFlush: false, foot: false },
     fileTag: "leg",
@@ -26,20 +24,44 @@ export const LEG_TYPES = [
   {
     id: "corner",
     label: "Corner-flush",
-    hint: "sits flush with the shelf corner (max 4)",
+    hint: "peg both ends, sits flush with the shelf corner (max 4)",
     placement: "corners",
     geom: { cornerFlush: true, foot: false },
     fileTag: "leg_corner",
     readmeName: "corner-flush",
   },
-  // Planned: base (peg on top only, flat foot on the cabinet floor) and a
-  // corner-flush base variant. Drop them into this list when geometry lands.
+  {
+    id: "base",
+    label: "Base",
+    hint: "flat foot on the cabinet floor, peg on top only",
+    placement: "fill",
+    geom: { cornerFlush: false, foot: true },
+    fileTag: "leg_base",
+    readmeName: "base",
+  },
+  {
+    id: "base_corner",
+    label: "Base corner",
+    hint: "floor foot, flush with the first-shelf corner (max 4)",
+    placement: "corners",
+    geom: { cornerFlush: true, foot: true },
+    fileTag: "leg_base_corner",
+    readmeName: "base-corner",
+  },
 ];
 
 export const LEG_TYPE_IDS = LEG_TYPES.map((t) => t.id);
 
 export function legType(id) {
   return LEG_TYPES.find((t) => t.id === id) || LEG_TYPES[0];
+}
+
+export function isCornerType(id) {
+  return !!legType(id).geom.cornerFlush;
+}
+
+export function isBaseType(id) {
+  return !!legType(id).geom.foot;
 }
 
 export const DEFAULT_PARAMS = Object.freeze({
@@ -83,14 +105,19 @@ export const P = {
   FIT_LABEL: Object.fromEntries(FITS.map((f) => [f.tag, f.label])),
   FIT_DEFAULT: 'medium',
   FIT_SAMPLE_H: 8.0, TEXT_CAP: 3.5, TEXT_DEPTH: 0.5, COUPON_FLANGE: 10.0, CAP_EM: 0.72906,
-  COL: 18.0, COL_R: 3.0, COL_CB: 3.0, CH_BED_DEG: 50.0, SHOULDER: 17.0, COL_CH: 0.5, NQ: 10,
+  COL: 18.0, COL_R: 3.0, COL_CB: 3.0, CH_BED_DEG: 50.0, SHOULDER: 17.0, COL_CH: 0.5, FOOT_CH: 0.6, NQ: 10,
   LEG_PLATE_PITCH: 22.0, BED: 256,
 };
+
+export function printedLen(h, typeId) {
+  return h + (isBaseType(typeId) ? P.PEG_LEN : 2 * P.PEG_LEN);
+}
+
 
 export function makeGeometry(wasm) {
   const { Manifold, CrossSection } = wasm;
   const { PITCH, T, HOLE_REF, HOLE_DEFAULT, HOLE_R, HOLE_CH, PANEL_R, EDGE_R, PEG_LEN, PEG_CLR, PEG_TIP_CH, PEG_ROOT_CH, PEG_FLAT_CLR,
-          RIB_POS, RIB_BASE, RIB_TOP, COL, COL_R, COL_CB, CH_BED_DEG, SHOULDER, COL_CH, NQ, FIT_SAMPLE_H, TEXT_CAP, TEXT_DEPTH, COUPON_FLANGE, CAP_EM } = P;
+          RIB_POS, RIB_BASE, RIB_TOP, COL, COL_R, COL_CB, CH_BED_DEG, SHOULDER, COL_CH, FOOT_CH, NQ, FIT_SAMPLE_H, TEXT_CAP, TEXT_DEPTH, COUPON_FLANGE, CAP_EM } = P;
   const chamferRun = (rise) => rise / Math.tan(CH_BED_DEG * Math.PI / 180);
   const hull = (pts) => Manifold.hull(pts);
   const union = (ms) => Manifold.union(ms);
@@ -115,15 +142,16 @@ export function makeGeometry(wasm) {
   function holeCutter(cx, cy, hole) {
     hole = hole == null ? HOLE_DEFAULT : +hole;
     const h = hole / 2, b = [cx - h, cx + h, cy - h, cy + h], e = 0.02;
+    const botRun = chamferRun(HOLE_CH);  // bottom: CH_BED_DEG from the bed; top stays 45 deg
     return union([
-      hullLevels(b, HOLE_R, [[-e, -HOLE_CH - e], [HOLE_CH, 0]]),
+      hullLevels(b, HOLE_R, [[-e, -botRun - e], [HOLE_CH, 0]]),
       hullLevels(b, HOLE_R, [[HOLE_CH - e, 0], [T - HOLE_CH + e, 0]]),
       hullLevels(b, HOLE_R, [[T - HOLE_CH, 0], [T + e, -HOLE_CH - e]]),
     ]);
   }
   function panelLevels() {
-    const levels = [];
-    for (let i = 0; i < 6; i++) { const a = Math.PI / 2 * i / 5; levels.push([EDGE_R * (1 - Math.sin(a)), EDGE_R * (1 - Math.cos(a))]); }
+    // bottom: CH_BED_DEG chamfer (support-free when printed flat); top: 1 mm round-over
+    const levels = [[0.0, chamferRun(EDGE_R)], [EDGE_R, 0.0]];
     for (let i = 0; i < 6; i++) { const a = Math.PI / 2 * i / 5; levels.push([T - EDGE_R + EDGE_R * Math.sin(a), EDGE_R * (1 - Math.cos(a))]); }
     return levels;
   }
@@ -182,13 +210,30 @@ export function makeGeometry(wasm) {
     if (!up) m = m.mirror([0, 0, 1]).translate([0, 0, PEG_LEN]);
     return m.translate([0, 0, z0]);
   }
-  /** upright leg: bottom peg tip at z=0, total height = height + 2*PEG_LEN. corner: column flush (10 mm) on +x and +y */
-  function leg(height, delta, corner = false) {
+  /** upright leg. Standard: peg each end, height = clear gap between shelves, tip at z=0.
+      Base: flat foot at z=0 (cabinet floor) and a peg only on the top; height = floor to underside of first shelf.
+      corner: column flush (10 mm) on +x and +y. Bed face stays coplanar with the peg flat, including the foot. */
+  function leg(height, delta, corner = false, base = false) {
     const a = HOLE_REF / 2 - PEG_CLR, fy = HOLE_REF / 2 - PEG_FLAT_CLR;
     const x0 = -COL / 2, x1 = corner ? PITCH / 2 : COL / 2;
     const y0 = -fy, y1 = corner ? PITCH / 2 : -fy + COL;
-    const s = SHOULDER / 2, ch = COL_CH, e = 0.02, z0 = PEG_LEN, z1 = PEG_LEN + height, cb = COL_CB;
+    const s = SHOULDER / 2, ch = COL_CH, e = 0.02, cb = COL_CB;
     const sx0 = Math.min(x0 + ch, -s), sx1 = Math.max(x1 - ch, s), sy1 = Math.max(y1 - ch, s);
+    if (base) {
+      const z0 = 0, z1 = height, run = chamferRun(FOOT_CH);
+      const col = union([
+        hull(prof(x0 + run, x1 - run, y0, y1 - run, Math.max(COL_R - run, 0.01), cb, z0)
+             .concat(prof(x0, x1, y0, y1, COL_R, cb, z0 + FOOT_CH))),
+        hull(prof(x0, x1, y0, y1, COL_R, cb, z0 + FOOT_CH - e)
+             .concat(prof(x0, x1, y0, y1, COL_R, cb, z1 - ch + e))),
+        hull(prof(x0, x1, y0, y1, COL_R, cb, z1 - ch)
+             .concat(prof(sx0, sx1, y0, sy1, COL_R - ch, cb - ch, z1))),
+      ]);
+      const m = union([col, peg(delta, z1, false)]);
+      const clip = Manifold.cube([60, 60, z1 + PEG_LEN + 2], false).translate([-30, y0, -1]);
+      return m.intersect(clip);
+    }
+    const z0 = PEG_LEN, z1 = PEG_LEN + height;
     const col = union([
       hull(prof(sx0, sx1, y0, sy1, COL_R - ch, cb - ch, z0).concat(prof(x0, x1, y0, y1, COL_R, cb, z0 + ch))),
       hull(prof(x0, x1, y0, y1, COL_R, cb, z0 + ch - e).concat(prof(x0, x1, y0, y1, COL_R, cb, z1 - ch + e))),
@@ -201,6 +246,13 @@ export function makeGeometry(wasm) {
   /** orient for printing: bed face -> bed, long axis -> +x, min corner at the origin */
   function lying(m) {
     m = m.rotate([90, 0, 0]).rotate([0, 0, -90]);
+    const b = m.boundingBox();
+    return m.translate([-b.min[0], -b.min[1], -b.min[2]]);
+  }
+  /** Print orientation for short labeled fit pegs: bed down, 18 mm width along +X so the
+      engraved value reads left-to-right, tops up, when viewed from above as printed. */
+  function lyingLabel(m) {
+    m = lying(m).rotate([0, 0, 90]);
     const b = m.boundingBox();
     return m.translate([-b.min[0], -b.min[1], -b.min[2]]);
   }
@@ -227,7 +279,8 @@ export function makeGeometry(wasm) {
         .translate([-(b.min[1] + b.max[1]) / 2, ytop + 0.05, zc + (b.min[0] + b.max[0]) / 2])
         .mirror([1, 0, 0]);
     }
-    const m = body.rotate([90, 0, 0]);
+    // Rx(90) then mirror Z so, after lyingLabel (lying + Rz 90), the value reads L-to-R from above as printed.
+    const m = body.rotate([90, 0, 0]).mirror([0, 0, 1]);
     const b = m.boundingBox();
     return m.translate([-(b.min[0] + b.max[0]) / 2, ytop + 0.05 - b.max[1], zc - (b.min[2] + b.max[2]) / 2]);
   }
@@ -249,45 +302,31 @@ export function makeGeometry(wasm) {
   }
   function fitPlate() {
     const parts = [fitCoupon()]; const y0 = PITCH + COUPON_FLANGE + 8;
-    FITS.forEach((f, i) => parts.push(lying(fitSample(f.label, f.delta)).translate([0, y0 + i * 22, 0])));
+    FITS.forEach((f, i) => {
+      const p = lyingLabel(fitSample(f.label, f.delta));
+      const b = p.boundingBox();
+      const xoff = (5 * PITCH - (b.max[0] - b.min[0])) / 2;
+      parts.push(p.translate([xoff, y0 + i * 22, 0]));
+    });
     return union(parts);
   }
   /** n legs lying side by side in y (one plate); n <= floor((BED-6)/pitch) */
-  function legPlate(height, delta, corner, n) {
-    const L = lying(leg(height, delta, corner)), parts = [];
+  function legPlate(height, delta, corner, n, base = false) {
+    const L = lying(leg(height, delta, corner, base)), parts = [];
     for (let j = 0; j < n; j++) parts.push(L.translate([0, j * P.LEG_PLATE_PITCH, 0]));
     return union(parts);
   }
-  /**
-   * Build a leg from a LEG_TYPES id. Today only cornerFlush is used; when base
-   * geometry lands, branch on t.geom.foot (and siblings) here without touching the UI.
-   */
   function legForType(height, delta, typeId) {
     const t = legType(typeId);
-    // Future: if (t.geom.foot) return baseLeg(height, delta, t.geom.cornerFlush);
-    return leg(height, delta, !!t.geom.cornerFlush);
+    return leg(height, delta, !!t.geom.cornerFlush, !!t.geom.foot);
   }
   function legPlateForType(height, delta, typeId, n) {
-    const L = lying(legForType(height, delta, typeId));
-    const parts = [];
-    for (let j = 0; j < n; j++) parts.push(L.translate([0, j * P.LEG_PLATE_PITCH, 0]));
-    return union(parts);
+    const t = legType(typeId);
+    return legPlate(height, delta, !!t.geom.cornerFlush, n, !!t.geom.foot);
   }
   return {
-    panel,
-    leg,
-    legForType,
-    lying,
-    fitSample,
-    fitCoupon,
-    fitPlate,
-    legPlate,
-    legPlateForType,
-    prof,
-    peg,
-    textOnTop,
-    textOnLegTop,
-    holeCutter,
+    panel, leg, legForType, lying, lyingLabel, fitSample, fitCoupon, fitPlate,
+    legPlate, legPlateForType, prof, peg, textOnTop, textOnLegTop, holeCutter,
   };
 }
 

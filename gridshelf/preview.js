@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { P } from "./geometry.js";
+import { P, isBaseType, printedLen } from "./geometry.js";
 
 function geomOf(me) {
   const g = new THREE.BufferGeometry();
@@ -113,16 +113,23 @@ export class GridShelfPreview {
     this.clearWorld();
     const W = params.nx * P.PITCH;
     const D = params.ny * P.PITCH;
-    const legLen = params.h + 2 * P.PEG_LEN;
+    const base = isBaseType(params.type);
+    const legLen = printedLen(params.h, params.type);
     const box = new THREE.Box3();
     const BED = P.BED;
     const PLATE_N = Math.floor((BED - 19) / P.LEG_PLATE_PITCH) + 1;
 
     if (params.view === "asm") {
-      this.addMesh(shelfMesh, this.M_SHELF);
-      for (const p of legPositions) this.addMesh(legUpright, this.M_LEG, p.x, p.y, P.T - P.PEG_LEN, p.ang);
-      this.addMesh(shelfMesh, this.M_GHOST, 0, 0, P.T + params.h);
-      box.set(new THREE.Vector3(0, 0, 0), new THREE.Vector3(W, D, 2 * P.T + params.h));
+      const zShelf = base ? params.h : 0;
+      this.addMesh(shelfMesh, this.M_SHELF, 0, 0, zShelf);
+      const zLeg = base ? 0 : P.T - P.PEG_LEN;
+      for (const p of legPositions) this.addMesh(legUpright, this.M_LEG, p.x, p.y, zLeg, p.ang);
+      if (!base) {
+        this.addMesh(shelfMesh, this.M_GHOST, 0, 0, P.T + params.h);
+        box.set(new THREE.Vector3(0, 0, 0), new THREE.Vector3(W, D, 2 * P.T + params.h));
+      } else {
+        box.set(new THREE.Vector3(0, 0, 0), new THREE.Vector3(W, D, params.h + P.T));
+      }
     } else {
       const bed = new THREE.Mesh(new THREE.BoxGeometry(BED, BED, 1), this.M_BED);
       bed.position.set(BED / 2, BED / 2, -0.5);

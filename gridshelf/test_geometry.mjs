@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import Module from "manifold-3d";
-import { FITS, P, makeGeometry, meshOf, stlBytes } from "./geometry.js";
+import { FITS, LEG_TYPES, P, makeGeometry, meshOf, printedLen, stlBytes } from "./geometry.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const wasm = await Module();
@@ -64,52 +64,49 @@ function checkBounds(label, got, expect, tol = 0.05) {
   }
 }
 
-// Reference volumes / bounds from gridshelf_v4 info.json
+function checkSolid(label, solid, ref) {
+  const vol = solid.volume();
+  const me = meshOf(solid);
+  const box = bboxFromMesh(me);
+  console.log(label, "vol", vol.toFixed(1), "tris", me.idx.length / 3, "box", box);
+  if (!approxEqual(vol, ref.mm3, 1.0)) throw new Error(`${label} volume ${vol} != ${ref.mm3}`);
+  checkBounds(label, box, ref.bounds);
+  return me;
+}
+
 const REF = {
-  shelf_10x6: { mm3: 160258.5, bounds: { min: [0, 0, 0], max: [200, 120, 12.7] } },
+  shelf_10x6: { mm3: 160198.1, bounds: { min: [0, 0, 0], max: [200, 120, 12.7] } },
   leg_100: { mm3: 33320.3, bounds: { min: [0, 0, 0], max: [112, 18, 18] } },
+  leg_base_100: { mm3: 32278.8, bounds: { min: [0, 0, 0], max: [106, 18, 18] } },
+  plate_fit_test: { mm3: 48567.9, bounds: { min: [0, 0, 0], max: [100, 146, 18] } },
 };
 
-const shelfSolid = G.panel(10, 6);
-const shelfVol = shelfSolid.volume();
-const shelfMe = meshOf(shelfSolid);
-const shelfBox = bboxFromMesh(shelfMe);
-console.log("shelf_10x6 vol", shelfVol.toFixed(1), "tris", shelfMe.idx.length / 3, "box", shelfBox);
-
-if (!approxEqual(shelfVol, REF.shelf_10x6.mm3, 1.0)) {
-  throw new Error(`shelf_10x6 volume ${shelfVol} != ${REF.shelf_10x6.mm3}`);
+if (printedLen(100, "standard") !== 112) throw new Error("standard printed length");
+if (printedLen(100, "base") !== 106) throw new Error("base printed length");
+if (!LEG_TYPES.some((t) => t.id === "base") || !LEG_TYPES.some((t) => t.id === "base_corner")) {
+  throw new Error("LEG_TYPES missing base variants");
 }
-checkBounds("shelf_10x6", shelfBox, REF.shelf_10x6.bounds);
 
-const legSolid = G.lying(G.leg(100, P.FIT.medium));
-const legVol = legSolid.volume();
-const legMe = meshOf(legSolid);
-const legBox = bboxFromMesh(legMe);
-console.log("leg_100 vol", legVol.toFixed(1), "tris", legMe.idx.length / 3, "box", legBox);
+const shelfMe = checkSolid("shelf_10x6", G.panel(10, 6), REF.shelf_10x6);
+const legMe = checkSolid("leg_100", G.lying(G.legForType(100, P.FIT.medium, "standard")), REF.leg_100);
+const baseMe = checkSolid("leg_base_100", G.lying(G.legForType(100, P.FIT.medium, "base")), REF.leg_base_100);
+const fitMe = checkSolid("plate_fit_test", G.fitPlate(), REF.plate_fit_test);
 
-if (!approxEqual(legVol, REF.leg_100.mm3, 1.0)) {
-  throw new Error(`leg_100 volume ${legVol} != ${REF.leg_100.mm3}`);
+for (const [name, me] of [
+  ["shelf_10x6.stl", shelfMe],
+  ["leg_100.stl", legMe],
+  ["leg_base_100.stl", baseMe],
+  ["plate_fit_test.stl", fitMe],
+]) {
+  const attached = parseBinaryStl(readFileSync(join(here, "STL", name)));
+  const gen = parseBinaryStl(stlBytes(me));
+  checkBounds(`attached ${name}`, bboxFromStl(attached.pos), REF[name.replace(".stl", "")].bounds);
+  checkBounds(`generated ${name}`, bboxFromStl(gen.pos), REF[name.replace(".stl", "")].bounds);
+  console.log(name, "attached tris", attached.tris, "generated", gen.tris);
 }
-checkBounds("leg_100", legBox, REF.leg_100.bounds);
 
-// Compare exported STL bytes against attached package STLs (bounds)
-const attachedShelf = parseBinaryStl(readFileSync(join(here, "STL/shelf_10x6.stl")));
-const attachedLeg = parseBinaryStl(readFileSync(join(here, "STL/leg_100.stl")));
-const genShelf = parseBinaryStl(stlBytes(shelfMe));
-const genLeg = parseBinaryStl(stlBytes(legMe));
-
-checkBounds("attached shelf_10x6", bboxFromStl(attachedShelf.pos), REF.shelf_10x6.bounds);
-checkBounds("attached leg_100", bboxFromStl(attachedLeg.pos), REF.leg_100.bounds);
-checkBounds("generated shelf STL", bboxFromStl(genShelf.pos), REF.shelf_10x6.bounds);
-checkBounds("generated leg STL", bboxFromStl(genLeg.pos), REF.leg_100.bounds);
-
-console.log("attached shelf tris", attachedShelf.tris, "generated", genShelf.tris);
-console.log("attached leg tris", attachedLeg.tris, "generated", genLeg.tris);
-
-const fit = G.fitPlate();
-console.log("fit plate vol", fit.volume().toFixed(1));
 for (const f of FITS) {
-  const peg = G.lying(G.fitSample(f.label, f.delta));
+  const peg = G.lyingLabel(G.fitSample(f.label, f.delta));
   console.log("fit peg", f.label, peg.volume().toFixed(1));
 }
 
