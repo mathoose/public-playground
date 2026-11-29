@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<!-- build: gridshelf-v2 -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>GridShelf designer</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div>
+        <a class="lib" href="../3d-printing/" data-htmlpreview="https://htmlpreview.github.io/?https://github.com/mathoose/public-playground/blob/cursor/gridshelf-7a62/3d-printing/index.html">← 3D printing library</a>
+        <h1>GridShelf</h1>
+      </div>
+      <div class="header-meta">
+        <div class="header-saves"></div>
+        <p class="version" id="header-version">v2 · Nov 29, 2026</p>
+      </div>
+    </header>
+    <div class="stage">
+      <canvas id="view"></canvas>
+      <div class="hint" id="hud">Drag to orbit · pinch or scroll to zoom</div>
+      <div class="view-bar">
+        <button type="button" class="chip active" data-view="asm">Assembly</button>
+        <button type="button" class="chip" data-view="legs">Legs on bed</button>
+        <button type="button" class="chip" data-view="shelf">Shelf on bed</button>
+      </div>
+      <button type="button" class="view-btn" id="resetView">Reset view</button>
+    </div>
+    <aside class="panel">
+      <details class="settings-group" open>
+        <summary>About</summary>
+        <div class="group-body">
+          <p class="group-note">
+            Modular cabinet shelf: 12.7&nbsp;mm panel on a 20&nbsp;mm grid of filleted square holes, plus separately printed press-fit legs that print lying on their side support-free, and a fit-test strip.
+            <a id="etsy" href="https://www.etsy.com/shop/Mathoose3Dprints" rel="noopener" target="_blank">Mathoose3Dprints on Etsy</a>.
+          </p>
+          <p class="group-note warn-note">Print the fit test first. Insert stacked legs with flat faces pointing the same way so columns line up flush.</p>
+        </div>
+      </details>
+
+      <details class="settings-group" open>
+        <summary>Shelf size (20 mm cells)</summary>
+        <div class="group-body">
+          <div class="row">
+            <label for="nx">Width</label>
+            <output id="nx-out"></output>
+            <input id="nx" type="range" min="1" max="12" step="1" value="10" />
+          </div>
+          <div class="row">
+            <label for="ny">Depth</label>
+            <output id="ny-out"></output>
+            <input id="ny" type="range" min="1" max="12" step="1" value="6" />
+          </div>
+          <div class="readout" id="sizeinfo"></div>
+          <p class="group-note">Hole size</p>
+          <div class="seg radio-seg" id="holeseg"></div>
+          <p class="group-note">The panel is 12.7&nbsp;mm (½″) thick. Default hole is 14.00&nbsp;mm. Any size from 1×1 to 12×12 cells (240&nbsp;mm = largest that fits a P1P). Different sizes share the same grid and stack at any 20&nbsp;mm offset.</p>
+          <details class="nested">
+            <summary>Fit to my cabinet</summary>
+            <div class="cabinet">
+              <div class="row compact">
+                <label for="cw">Inside W</label>
+                <input id="cw" type="number" step="0.1" value="600" />
+                <label for="cd">D</label>
+                <input id="cd" type="number" step="0.1" value="300" />
+                <select id="cu"><option value="mm">mm</option><option value="in">in</option></select>
+              </div>
+              <div class="row compact">
+                <label for="cs">Slack</label>
+                <input id="cs" type="number" step="0.5" value="2" />
+                <span class="muted">mm total, so it slides in</span>
+              </div>
+              <div class="actions">
+                <button type="button" class="secondary" id="cfit">Suggest largest shelf</button>
+                <button type="button" class="wide" id="capply" disabled>Use it</button>
+              </div>
+              <div class="readout" id="cres"></div>
+            </div>
+          </details>
+        </div>
+      </details>
+
+      <details class="settings-group" open>
+        <summary>Legs</summary>
+        <div class="group-body">
+          <div class="row">
+            <label for="h">Height</label>
+            <output id="h-out"></output>
+            <input id="h" type="range" min="10" max="240" step="0.5" value="100" />
+          </div>
+          <div class="readout" id="lhinfo"></div>
+          <p class="group-note" id="hnote">Height = clear gap between shelves (any value 10–240&nbsp;mm). Each leg has a 6&nbsp;mm peg at both ends, so its printed length is height + 12&nbsp;mm.</p>
+          <p class="group-note">Type</p>
+          <div class="seg radio-seg" id="typeseg"></div>
+          <div class="row">
+            <label for="qty">Quantity</label>
+            <input id="qty" type="number" min="1" max="12" value="4" />
+            <span class="muted" id="qtyinfo"></span>
+          </div>
+          <p class="group-note">Peg fit</p>
+          <div class="seg radio-seg" id="fitseg"></div>
+          <p class="group-note">The number is the peg size across the crush ribs, in millimetres. Print the fit-test plate first — five peg sizes and five labeled holes (13.90–14.10) — and set both the peg fit and the shelf hole size to the combination that presses in firmly by hand.</p>
+        </div>
+      </details>
+
+      <details class="settings-group" open>
+        <summary>Download custom</summary>
+        <div class="group-body">
+          <div class="actions actions-grid">
+            <button type="button" class="secondary" id="bshelf">Shelf STL</button>
+            <button type="button" class="secondary" id="bleg">Leg STL (1)</button>
+            <button type="button" class="secondary" id="blegs">Legs plate STL</button>
+            <button type="button" class="secondary" id="bfit">Fit-test plate STL</button>
+            <button type="button" class="wide" id="ball">Download all (ZIP)</button>
+            <button type="button" class="secondary" id="reset">Reset defaults</button>
+          </div>
+          <p class="status" id="status"></p>
+          <p class="notes">Leg and fit-test STLs are already lying on their flat bed face: import and print with <b>supports OFF</b>. The shelf prints flat.</p>
+        </div>
+      </details>
+
+      <details class="settings-group" open>
+        <summary>Ready-made (v4.1)</summary>
+        <div class="group-body">
+          <p class="group-note">Print-ready files from the verified package. Fit test first.</p>
+          <div class="ready" id="exportLinks">
+            <a href="PrintReady/1_fit_test_5pegs_5holes_P1P_PLA_0.2mm.gcode.3mf" download>1. Fit-test plate (P1P .gcode.3mf)</a>
+            <a href="STL/plate_fit_test.stl" download>Fit-test plate STL</a>
+            <a href="PrintReady/leg_100_lying_x1_P1P_PLA_0.2mm.gcode.3mf" download>Leg 100 mm ×1 (P1P)</a>
+            <a href="PrintReady/legs_100mm_lying_x4_P1P_PLA_0.2mm.gcode.3mf" download>Legs 100 mm ×4 (P1P)</a>
+            <a href="PrintReady/base_100mm_lying_x4_P1P_PLA_0.2mm.gcode.3mf" download>Base legs 100 mm ×4 (P1P)</a>
+            <a href="PrintReady/shelf_10x6_P1P_PLA_0.2mm.gcode.3mf" download>Shelf 10×6 (P1P)</a>
+            <a href="STL/shelf_10x6.stl" download>Shelf 10×6 STL</a>
+            <a href="STL/shelf_8x5.stl" download>Shelf 8×5 STL</a>
+            <a href="STL/leg_100.stl" download>Leg 100 mm STL</a>
+            <a href="STL/leg_50.stl" download>Leg 50 mm STL</a>
+            <a href="STL/leg_150.stl" download>Leg 150 mm STL</a>
+            <a href="STL/leg_corner_100.stl" download>Corner leg 100 mm STL</a>
+            <a href="STL/leg_base_100.stl" download>Base leg 100 mm STL</a>
+            <a href="STL/leg_base_50.stl" download>Base leg 50 mm STL</a>
+            <a href="STL/leg_base_150.stl" download>Base leg 150 mm STL</a>
+            <a href="STL/leg_base_corner_100.stl" download>Base corner 100 mm STL</a>
+            <a href="STL/plate_legs100_x4.stl" download>Legs plate ×4 STL</a>
+            <a href="STL/plate_base100_x4.stl" download>Base legs plate ×4 STL</a>
+            <a class="wide-link" href="gridshelf-v4.1-everything.zip" download>Download everything (ZIP)</a>
+          </div>
+        </div>
+      </details>
+      <p class="foot" id="app-version">GridShelf v2 · Nov 29, 2026</p>
+    </aside>
+  </div>
+  <script src="./app.bundle.js"></script>
+  <script>
+    if (location.hostname.indexOf("htmlpreview") !== -1 || location.protocol === "file:") {
+      var a = document.querySelector("a.lib");
+      if (a && a.getAttribute("data-htmlpreview")) a.href = a.getAttribute("data-htmlpreview");
+    }
+  </script>
+</body>
+</html>
