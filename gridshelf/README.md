@@ -2,7 +2,9 @@
 
 Modular cabinet shelf on a **20 mm grid**: 12.7 mm panel with filleted square holes, separately printed press-fit legs that print lying on their side (supports OFF), and a fit-test strip.
 
-**GridShelf v2 · Nov 29, 2026** (package v4.1)
+**GridShelf v3 · Dec 3, 2026** (package v4.1)
+
+The page starts with the two tests to print first (dovetail, and leg and hole) and the pair that worked. The modeler clearance is the room under the shelf for cups or plates: the leg length, not including the peg.
 
 ## Open the designer
 
