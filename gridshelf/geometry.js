@@ -3,8 +3,8 @@
 import GLYPHS from "./glyphs.json" with { type: "json" };
 
 export const APP_NAME = "GridShelf";
-export const APP_VERSION = "2 · Nov 29, 2026";
-export const APP_VERSION_TAG = "v2";
+export const APP_VERSION = "3 · Dec 3, 2026";
+export const APP_VERSION_TAG = "v3";
 export const ETSY_SHOP_URL = "https://www.etsy.com/shop/Mathoose3Dprints";
 
 /**
@@ -68,9 +68,9 @@ export const DEFAULT_PARAMS = Object.freeze({
   nx: 10,
   ny: 6,
   h: 100,
-  type: "standard",
-  fit: "medium",
-  hole: 14.0,
+  type: "base",
+  fit: "tight",
+  hole: 13.95,
   qty: 4,
   view: "asm",
 });
@@ -81,8 +81,8 @@ export function mergeParams(raw = {}) {
   out.ny = Math.min(12, Math.max(1, Math.round(+out.ny) || 1));
   out.h = Math.min(240, Math.max(10, +out.h || 100));
   out.type = LEG_TYPE_IDS.includes(out.type) ? out.type : "standard";
-  out.fit = ["xtight", "tight", "medium", "loose", "xloose"].includes(out.fit) ? out.fit : "medium";
-  out.hole = [13.9, 13.95, 14.0, 14.05, 14.1].includes(+out.hole) ? +out.hole : 14.0;
+  out.fit = ["xtight", "tight", "medium", "loose", "xloose"].includes(out.fit) ? out.fit : "tight";
+  out.hole = [13.9, 13.95, 14.0, 14.05, 14.1].includes(+out.hole) ? +out.hole : 13.95;
   out.qty = Math.min(12, Math.max(1, Math.round(+out.qty) || 1));
   out.view = ["asm", "legs", "shelf"].includes(out.view) ? out.view : "asm";
   return out;
