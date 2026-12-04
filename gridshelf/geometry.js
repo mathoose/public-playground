@@ -3,8 +3,8 @@
 import GLYPHS from "./glyphs.json" with { type: "json" };
 
 export const APP_NAME = "GridShelf";
-export const APP_VERSION = "4 · Dec 3, 2026";
-export const APP_VERSION_TAG = "v4";
+export const APP_VERSION = "5 · Dec 3, 2026";
+export const APP_VERSION_TAG = "v5";
 export const ETSY_SHOP_URL = "https://www.etsy.com/shop/Mathoose3Dprints";
 
 /**
