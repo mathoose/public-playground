@@ -25,6 +25,7 @@ Browser apps for parts you can customize and download as STL.
 | [`../snap-tin-tester/`](../snap-tin-tester/) | Snap tin tester: round body and lid on a living hinge, 1.5 mm rounded lip, D-shaped finger pull, reel numbers cut into the floor |
 | [`../lid-testers/`](../lid-testers/) | Lid testers: screw cap, flip-top, snap-fit, bayonet, and a sliding lid. One small print each, no supports |
 | [`../gridshelf/`](../gridshelf/) | GridShelf: modular cabinet shelf on a 20 mm grid, press-fit legs, fit-test strip |
+| [`../closet-cubby/`](../closet-cubby/) | Closet cubby: hex bin that drops onto a wire closet shelf, sized in the browser |
 | [`lamp.html`](lamp.html) | Shade list for BambooSegD / Bambu LED Lamp Kit-001 |
 | [`../private/`](../private/) | PIN-locked personal-use models (encrypted vault; see its README) |
 
