@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Closet cubby</title>
+  <!-- build: closet-cubby-v1 -->
+  <style>
+    :root {
+      --ink: #1c1917;
+      --muted: #78716c;
+      --line: #e4dcd0;
+      --paper: #f6f1e8;
+      --panel: #fffdf9;
+      --accent: #3f6212;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      font: 16px/1.45 "Iowan Old Style", Palatino, Georgia, serif;
+      color: var(--ink);
+      background: var(--paper);
+    }
+    .app {
+      min-height: 100%;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+    }
+    header, footer { padding: 14px 18px 0; }
+    header h1 { font-size: 1.55rem; margin: 0; font-weight: 600; }
+    header p, footer { color: var(--muted); margin: 4px 0 0; font-size: 0.95rem; }
+    footer { padding: 8px 18px 16px; }
+    .stage {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 300px;
+      gap: 12px;
+      padding: 12px;
+      min-height: 0;
+    }
+    .view {
+      position: relative;
+      min-height: 320px;
+      background: #ebe4d8;
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    #view { display: block; width: 100%; height: 100%; }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 12px 14px 14px;
+      overflow: auto;
+    }
+    .row {
+      display: grid;
+      grid-template-columns: 64px minmax(0, 1fr) auto;
+      gap: 8px;
+      align-items: center;
+      margin: 8px 0;
+    }
+    .row label { font-size: 0.92rem; }
+    .row input[type="range"] { width: 100%; }
+    .summary { margin: 10px 0 0; font-size: 0.92rem; }
+    button.export {
+      width: 100%;
+      margin-top: 12px;
+      padding: 12px 14px;
+      border: 0;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #fff;
+      font: inherit;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    button.export:disabled { opacity: 0.45; cursor: default; }
+    .status { min-height: 1.2em; margin: 8px 0 0; color: var(--muted); font-size: 0.85rem; }
+    .steps { margin: 12px 0 0; padding-left: 1.1em; font-size: 0.9rem; }
+    .steps li { margin: 4px 0; }
+    @media (max-width: 800px) {
+      .stage { grid-template-columns: 1fr; }
+      .view { height: 52vw; min-height: 240px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>Closet cubby</h1>
+      <p>A bin that hangs on the front rod of a wire closet shelf. Set your sizes, then download the STL.</p>
+    </header>
+    <div class="stage">
+      <div class="view"><canvas id="view"></canvas></div>
+      <form class="panel" id="panel">
+        <div class="row"><label for="width">Width</label><input id="width" type="range" min="80" max="400" step="1" value="200" /><output>200 mm</output></div>
+        <div class="row"><label for="depth">Depth</label><input id="depth" type="range" min="70" max="280" step="1" value="130" /><output>130 mm</output></div>
+        <div class="row"><label for="height">Height</label><input id="height" type="range" min="50" max="280" step="1" value="150" /><output>150 mm</output></div>
+        <div class="row"><label for="wire">Rod</label><input id="wire" type="range" min="3" max="12" step="0.1" value="6" /><output>6 mm</output></div>
+        <div class="row"><label for="wall">Wall</label><input id="wall" type="range" min="1.6" max="4" step="0.1" value="2.4" /><output>2.4 mm</output></div>
+        <div class="row"><label for="hex">Hex</label><input id="hex" type="range" min="0" max="18" step="1" value="11" /><output>11 mm</output></div>
+        <div class="row"><label for="hooks">Hooks</label><input id="hooks" type="range" min="2" max="3" step="1" value="2" /><output>2</output></div>
+        <p class="summary" id="summary"></p>
+        <button class="export" id="export" type="button" disabled>Download STL</button>
+        <p class="status" id="status">Building the bin…</p>
+        <ol class="steps">
+          <li>Measure the front rod. Closet wire is often about 6 mm.</li>
+          <li>Depth and height are the bin under the shelf. The hooks sit in front of that.</li>
+          <li>Print in PLA at 0.2 mm, floor down, hooks up. No supports.</li>
+          <li>Lower the hooks onto the front rod. Lift to take it off.</li>
+        </ol>
+      </form>
+    </div>
+    <footer>Closet cubby v1 · Dec 3, 2026</footer>
+  </div>
+  <script src="./app.bundle.js?v=1" defer></script>
+</body>
+</html>
