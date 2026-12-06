@@ -1,20 +1,24 @@
 ---
 name: github-pr-edits
-description: Edit files on GitHub via pull requests — one PR per change round, version bumps when the repo tracks them, a PR summary table, and a clickable live HTTPS link for each shipped app so the user can always open the most recent change. Use when editing a GitHub repository, creating or updating pull requests, pushing branches to GitHub, opening PRs, or when the user asks to change code on GitHub.
+description: Edit files on GitHub via pull requests — one PR per change round, version bumps when the repo tracks them, squash-merge the PR yourself, then link the PR and end with the version change table plus a clickable live HTTPS link for each shipped app. Use when editing a GitHub repository, creating or updating pull requests, pushing branches to GitHub, opening PRs, or when the user asks to change code on GitHub.
 ---
 
 # GitHub edits (pull request workflow)
 
 Use this skill when making **any code change destined for GitHub**. Do not push directly to the default branch. Do not reuse a branch after its PR has been merged.
 
-## User merges only (hard rule)
+## Always merge
 
-**Never merge a pull request. Never push to `main` (or any default branch).**
+**You always merge.** Squash-merge the pull request yourself. Do not ask the user to merge, and do not leave the PR open.
 
-- Always leave an **open pull request** for the user to merge themselves.
-- Push **only** the feature branch so that PR can exist (`git push -u origin <branch-name>`).
-- Do not run `gh pr merge`, `git merge` into `main`, `git push origin main`, or any other merge/land action.
-- In the summary, tell the user they must **merge the PR** for the live copy to update.
+- Push **only** the feature branch (`git push -u origin <branch-name>`), open the PR, then squash-merge it. Do not push straight to `main`.
+- If checks have started, wait until they succeed, then squash-merge. If they fail, fix, push, and retry.
+- If no check runs exist and the PR is mergeable, squash-merge. A combined status of "pending" with zero statuses is not a reason to wait.
+- Leave the PR open only when you are blocked. Say exactly why (failing checks and which ones, mergeable_state dirty or conflicts and which files if known, draft, or some other concrete blocker).
+
+After the merge, **link the PR** and end with the **version change table** below. The live copy updates from that merge.
+
+**Exception — 3d print hub data only** (`mathoose/cursor-apps`). A data-only edit inside `3d-printing-library/` (`review.json` and linked test files in that folder) goes straight to `main`, with no pull request and no `versions.json` bump. Commit message: `hub data: <id> <what changed>`. HTML, CSS, JS, catalog, and feature work still uses a pull request, which you squash-merge.
 
 ## Workflow (required)
 
@@ -23,8 +27,9 @@ Use this skill when making **any code change destined for GitHub**. Do not push 
 3. **Version bump** — If the repo tracks versions (see below), bump every component you changed.
 4. **Commit** — Clear message; end with `Versions: …` when versions were bumped.
 5. **Push the feature branch** — `git push -u origin <branch-name>` (not `main`).
-6. **Pull request** — Open a **new** PR to the default branch. One PR per round of work; if the previous PR merged, start a new branch and new PR. Leave it open — the user merges it.
-7. **Summarize** — End your message to the user with the **PR summary table** (see below), including a **clickable live link**.
+6. **Pull request** — Open a **new** PR to the default branch. One PR per round of work; if the previous PR merged, start a new branch and new PR.
+7. **Merge** — Squash-merge it yourself once it is ready.
+8. **Summarize** — Link the PR, then end your message with the **version change table**, including a **clickable live link**.
 
 ## Version bumps
 
@@ -40,6 +45,8 @@ Format: `"N · Mon D, YYYY"` (increment **N**, update date).
 | Files inside `your-app/` | `apps.your-app` (folder name = app id) |
 
 Live URL after merge: `https://mathoose.github.io/cursor-apps/<app-id>/`
+
+The footer to check is `vN · Mon D, YYYY`. If the old build sticks, hard-refresh Safari or re-add the app to the Home Screen.
 
 ### `mathoose/public-playground`
 
@@ -75,38 +82,32 @@ Build that 3MF as one assembly. A slicer drops every `<build>` item onto the bed
 
 ### Other repos
 
-Look for `package.json`, `VERSION`, `CHANGELOG.md`, or similar. Follow the repo’s existing versioning convention. If none exists, note “no version file” in the PR summary table.
+Look for `package.json`, `VERSION`, `CHANGELOG.md`, or similar. Follow the repo’s existing versioning convention. If none exists, note “no version file” in the version change table.
 
-## PR summary table (required every turn with code changes)
+## Version change table (required every turn with code changes)
 
-Always include this at the **end** of your response when you changed code:
+Always **link the PR**, then end your message with this table:
 
 | PR | Summary | Versions | Live |
 |----|---------|----------|------|
-| [#N](https://github.com/owner/repo/pull/N) | One line: what the user gets after merging | `component` **N** — short note | [Open app](https://example.com/app/) |
+| [#N](https://github.com/owner/repo/pull/N) | One line: what shipped | `component` **N** — short note | [Open app](https://example.com/app/) |
 
 ### Column rules
 
-1. **PR** — Link to the full GitHub PR URL. One row per **open** PR that still needs merging.
+1. **PR** — Link to the full GitHub PR URL. One row per PR you merged this turn. Still link it after the merge. If you are blocked and the PR is still open, include that row and name the blocker in the summary.
 2. **Summary** — User-facing outcome (not implementation detail). One short sentence.
-3. **Versions** — List every bumped id as `id` **N**. If the repo has no version file, write `none`.
-4. **Live** — A **clickable HTTPS markdown link** to each changed app so the user can always open the most recent change. Do not paste a bare URL as plain text.
+3. **Versions** — Every bumped id as `id` **N**, the new version. If the repo has no version file, write `none`.
+4. **Live** — A **clickable HTTPS markdown link** to each changed app. Do not paste a bare URL as plain text.
 
-If nothing is open to merge, say so. Never merge it yourself.
+Do **not** skip the Live column even for small fixes. That link is how they open the latest change.
 
-Do **not** skip the Live column even for “small” fixes — that link is how they reach the latest change.
-
-## Remind the user
-
-- They must **merge the PR themselves**.
-- For `mathoose/cursor-apps`: live site is `https://mathoose.github.io/cursor-apps/` (GitHub Pages from **`main`**). Hard-refresh Safari / re-add to Home Screen if the old build sticks.
-- For `mathoose/public-playground` Bubble Frame: [latest on main](https://github.com/mathoose/public-playground/tree/main/bubble-frame).
+For cursor-apps, also name the footer string to check (`vN · Mon D, YYYY`) and say to hard-refresh Safari or re-add the app to the Home Screen if the old build sticks.
 
 ## Do not
 
-- Merge, squash, or land a PR — the user always merges.
-- Push to `main` / the default branch.
-- Skip version bumps for “small” fixes when the repo tracks versions.
+- Leave a pull request open when you can merge it, or ask the user to merge.
+- Push to `main` / the default branch, except the 3d print hub data exception above.
+- Skip version bumps for small fixes when the repo tracks versions.
 - Reuse a merged branch for new work — create a fresh branch and PR.
-- Omit the PR summary table at the end of the turn.
+- Omit the PR link or the version change table at the end of the turn.
 - Give version numbers without a clickable live URL for each changed app.
