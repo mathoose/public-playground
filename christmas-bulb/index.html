@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<!-- build: christmas-bulb-v1 -->
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Christmas bulb cover</title>
+  <style>
+    :root { color-scheme: light; }
+    body { margin: 0; font: 17px/1.45 system-ui, sans-serif; background: #f6f4ef; color: #1c201f; }
+    main { max-width: 640px; margin: 0 auto; padding: 28px 20px 48px; }
+    a { color: #0d6b45; }
+    h1 { font-size: 32px; line-height: 1.1; margin: 8px 0 12px; }
+    .kicker { margin: 0; letter-spacing: 0.04em; text-transform: uppercase; font-size: 13px; color: #5c6560; }
+    img { width: 100%; height: auto; background: #fff; border-radius: 16px; }
+    .links { display: grid; gap: 10px; margin: 18px 0; }
+    .links a { display: block; background: #fff; border-radius: 12px; padding: 14px 16px; text-decoration: none; font-weight: 650; }
+    ol { padding-left: 22px; }
+    li { margin: 8px 0; }
+    .foot { color: #5c6560; margin-top: 28px; }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="kicker"><a href="../3d-printing/">3D printing</a></p>
+    <h1>Christmas bulb cover</h1>
+    <p>The green ring tapes over the hole in the ceiling. The colored shell twists off in about one turn, so you can print it again in another color and swap them.</p>
+    <img src="./thumb.png" alt="Green ceiling ring above a red Christmas-bulb shell" />
+    <div class="links">
+      <a data-export="ChristmasBulb_plate1_ring.3mf" href="https://drive.google.com/file/d/1z24FVI3pLj5tSIILmHVr_R2jhY9Tvzdc/view" target="_blank" rel="noopener">Green ring</a>
+      <a data-export="ChristmasBulb_plate2_shell.3mf" href="https://drive.google.com/file/d/1H4LJuowYsU_dTCtm3mUfUWT8R4OIxmIm/view" target="_blank" rel="noopener">Color shell</a>
+      <a href="https://drive.google.com/file/d/1aYD-4hSIK4a7E54E2B68l0roIn9dFyOr/view" target="_blank" rel="noopener">Explainer</a>
+      <a href="https://drive.google.com/drive/folders/1YDLLLF96YWAlpBYvUQ1V32oeeISiom-_" target="_blank" rel="noopener">Folder</a>
+    </div>
+    <ol>
+      <li>Print the ring with the flat face on the bed, and the shell with the tip on the bed. PLA, 0.20 mm, supports off. Print another shell for each color.</li>
+      <li>Put double-sided tape on the flat face, the one that was on the bed.</li>
+      <li>Take the bulb out. Press the taped face over the hole. Put the bulb back through the 68 mm opening.</li>
+      <li>Twist a shell on until it stops. About one turn. Twist it the other way to swap colors.</li>
+    </ol>
+    <p>The ring covers a ceiling hole up to about 140 mm. The glass of the bulb has to be smaller than 68 mm.</p>
+    <p class="foot">Christmas bulb v1 · Dec 3, 2026</p>
+  </main>
+  <script type="module">
+    import { rememberExport, rememberSettings, rememberVisit } from "../shared/library-activity.js";
+    const APP_ID = "christmas-bulb";
+    const params = new URLSearchParams(location.search);
+    if (!params.has("capture") && !params.has("shot")) rememberVisit(APP_ID);
+    document.querySelectorAll("[data-export]").forEach((link) => {
+      link.addEventListener("click", () => {
+        const saved = { part: link.dataset.export };
+        rememberSettings(APP_ID, saved);
+        rememberExport(APP_ID, { filename: link.dataset.export, params: saved });
+      });
+    });
+  </script>
+</body>
+</html>
