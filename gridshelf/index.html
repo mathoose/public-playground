@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build: gridshelf-v2 -->
+<!-- build: gridshelf-v3 -->
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -16,7 +16,7 @@
       </div>
       <div class="header-meta">
         <div class="header-saves"></div>
-        <p class="version" id="header-version">v2 · Nov 29, 2026</p>
+        <p class="version" id="header-version">v3 · Dec 3, 2026</p>
       </div>
     </header>
     <div class="stage">
@@ -31,13 +31,32 @@
     </div>
     <aside class="panel">
       <details class="settings-group" open>
+        <summary>Print these first</summary>
+        <div class="group-body">
+          <p class="group-note">Print both tests before a shelf. Start with the pair that already worked, then use the modeler below to set the clearance.</p>
+          <p class="group-note"><b>Dovetail.</b> Best fit: a 2.5° male in a 2.0° socket. A 0° male in a 0.5° socket was also snug.</p>
+          <div class="ready">
+            <a href="https://drive.google.com/file/d/12SzOZSg9Lp6WMzb_Z31rqS3_A6Bqmi7v/view" target="_blank" rel="noopener">Dovetail test plate</a>
+            <a href="https://drive.google.com/file/d/1SWacmjdazM-AyP3FsW3BkrIU5MMjG_uJ/view" target="_blank" rel="noopener">Dovetail explainer</a>
+            <a href="https://drive.google.com/drive/folders/1R7lg9Js0sJaE9VBkUgqeYgL8pku81cTQ" target="_blank" rel="noopener">Dovetail folder</a>
+          </div>
+          <p class="group-note"><b>Leg and hole.</b> Best fit: a 14.05 mm peg in a 13.95 mm hole. That pair is the modeler’s starting setting.</p>
+          <div class="ready">
+            <a href="https://drive.google.com/file/d/1KkYlJ_jgmopMlf9zTWWYuPHL9osObYjO/view" target="_blank" rel="noopener">Leg and hole test plate</a>
+            <a href="https://drive.google.com/file/d/1dhl9mC2rv_Llc71lVdTdgPDefTVB9TDZ/view" target="_blank" rel="noopener">Leg and hole explainer</a>
+            <a href="https://drive.google.com/drive/folders/1spITSRFNzIEw4ht_0l6ystcwqBb9tNoK" target="_blank" rel="noopener">Leg and hole folder</a>
+          </div>
+        </div>
+      </details>
+
+      <details class="settings-group" open>
         <summary>About</summary>
         <div class="group-body">
           <p class="group-note">
             Modular cabinet shelf: 12.7&nbsp;mm panel on a 20&nbsp;mm grid of filleted square holes, plus separately printed press-fit legs that print lying on their side support-free, and a fit-test strip.
             <a id="etsy" href="https://www.etsy.com/shop/Mathoose3Dprints" rel="noopener" target="_blank">Mathoose3Dprints on Etsy</a>.
           </p>
-          <p class="group-note warn-note">Print the fit test first. Insert stacked legs with flat faces pointing the same way so columns line up flush.</p>
+          <p class="group-note warn-note">The two tests above come first. Insert stacked legs with flat faces pointing the same way so columns line up flush.</p>
         </div>
       </details>
 
@@ -57,7 +76,7 @@
           <div class="readout" id="sizeinfo"></div>
           <p class="group-note">Hole size</p>
           <div class="seg radio-seg" id="holeseg"></div>
-          <p class="group-note">The panel is 12.7&nbsp;mm (½″) thick. Default hole is 14.00&nbsp;mm. Any size from 1×1 to 12×12 cells (240&nbsp;mm = largest that fits a P1P). Different sizes share the same grid and stack at any 20&nbsp;mm offset.</p>
+          <p class="group-note">The panel is 12.7&nbsp;mm (½″) thick. The hole that worked is 13.95&nbsp;mm. Any size from 1×1 to 12×12 cells (240&nbsp;mm = largest that fits a P1P). Different sizes share the same grid and stack at any 20&nbsp;mm offset.</p>
           <details class="nested">
             <summary>Fit to my cabinet</summary>
             <div class="cabinet">
@@ -87,12 +106,12 @@
         <summary>Legs</summary>
         <div class="group-body">
           <div class="row">
-            <label for="h">Height</label>
+            <label for="h">Clearance</label>
             <output id="h-out"></output>
             <input id="h" type="range" min="10" max="240" step="0.5" value="100" />
           </div>
           <div class="readout" id="lhinfo"></div>
-          <p class="group-note" id="hnote">Height = clear gap between shelves (any value 10–240&nbsp;mm). Each leg has a 6&nbsp;mm peg at both ends, so its printed length is height + 12&nbsp;mm.</p>
+          <p class="group-note" id="hnote">Clearance is the room under the shelf for cups or plates. It is the leg length, not including the peg.</p>
           <p class="group-note">Type</p>
           <div class="seg radio-seg" id="typeseg"></div>
           <div class="row">
@@ -102,7 +121,7 @@
           </div>
           <p class="group-note">Peg fit</p>
           <div class="seg radio-seg" id="fitseg"></div>
-          <p class="group-note">The number is the peg size across the crush ribs, in millimetres. Print the fit-test plate first — five peg sizes and five labeled holes (13.90–14.10) — and set both the peg fit and the shelf hole size to the combination that presses in firmly by hand.</p>
+          <p class="group-note">The number is the peg size across the crush ribs, in millimetres. The pair that worked is 14.05 in a 13.95 hole, and that is the starting setting. The leg-and-hole plate has five pegs and five holes if you want to check it again.</p>
         </div>
       </details>
 
@@ -125,7 +144,14 @@
       <details class="settings-group" open>
         <summary>Ready-made (v4.1)</summary>
         <div class="group-body">
-          <p class="group-note">Print-ready files from the verified package. Fit test first.</p>
+          <p class="group-note">The 100 mm shelf on Drive uses Warren truss feet, the truss that saved the most material and kept the most strength. This modeler builds solid press-fit legs at the clearance you set. The peg is extra.</p>
+          <div class="ready">
+            <a href="https://drive.google.com/file/d/19lLYKjcsnkmP_rzImU38I4DOfVfS6Y4z/view" target="_blank" rel="noopener">Shelf plate, panels and keys</a>
+            <a href="https://drive.google.com/file/d/140pVz_muiFS79RzG4jcQGF9hkTIcs_HL/view" target="_blank" rel="noopener">Warren truss feet, 100 mm</a>
+            <a href="https://drive.google.com/file/d/1B0uddNAi7gUpf3ogJAWuQChOHRw_uB8m/view" target="_blank" rel="noopener">Shelf explainer</a>
+            <a href="https://drive.google.com/drive/folders/1o4dCTli4zKzu7rUCuSlXgCNvLPU5yIiV" target="_blank" rel="noopener">Shelf folder</a>
+          </div>
+          <p class="group-note">Older solid-leg files from the verified package.</p>
           <div class="ready" id="exportLinks">
             <a href="PrintReady/1_fit_test_5pegs_5holes_P1P_PLA_0.2mm.gcode.3mf" download>1. Fit-test plate (P1P .gcode.3mf)</a>
             <a href="STL/plate_fit_test.stl" download>Fit-test plate STL</a>
@@ -149,7 +175,7 @@
           </div>
         </div>
       </details>
-      <p class="foot" id="app-version">GridShelf v2 · Nov 29, 2026</p>
+      <p class="foot" id="app-version">GridShelf v3 · Dec 3, 2026</p>
     </aside>
   </div>
   <script src="./app.bundle.js"></script>
