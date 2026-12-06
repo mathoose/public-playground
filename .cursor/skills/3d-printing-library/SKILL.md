@@ -7,6 +7,12 @@ description: Add a printable project to the 3D printing library so it shows up u
 
 Every printable project is a card on the hub. The hub opens on **Latest**, sorted newest first. Do not hand-order the cards.
 
+## Google Drive
+
+When a print is ready, link the Drive folder, the file to print, and the explainer. The explainer is the instruction sheet.
+
+The folder holds the print and the explainer. A print file is an STL or a 3MF. Source code and G-code are not exports. Do not upload `.py`, `.js`, or `.gcode`. They crowd the folder. A sliced plate, when you include one, is the `.gcode.3mf` only.
+
 ## Add the project
 
 1. Put the app folder next to the others (`baroque-frame/`, `paddington-tag/`, …).
