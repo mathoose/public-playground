@@ -2,13 +2,13 @@
 
 Modular cabinet shelf on a **20 mm grid**: 12.7 mm panel with filleted square holes, separately printed press-fit legs that print lying on their side (supports OFF), and a fit-test strip.
 
-**GridShelf v3 · Dec 3, 2026** (package v4.1)
+**GridShelf v5 · Dec 3, 2026** (package v4.1)
 
-The page starts with the two tests to print first (dovetail, and leg and hole) and the pair that worked. The modeler clearance is the room under the shelf for cups or plates: the leg length, not including the peg.
+The page starts with the flat grid tile that locks the two plates, then the leg-and-hole test. The modeler clearance is the room under the shelf for cups or plates: the leg length, not including the peg.
 
 ## Open the designer
 
-[Open designer](https://htmlpreview.github.io/?https://github.com/mathoose/public-playground/blob/cursor/gridshelf-7a62/gridshelf/index.html)
+[Open designer](https://htmlpreview.github.io/?https://github.com/mathoose/public-playground/blob/cursor/gridshelf-slide-lock-4eba/gridshelf/index.html)
 
 After merge: [designer on main](https://htmlpreview.github.io/?https://github.com/mathoose/public-playground/blob/main/gridshelf/index.html) · [files on GitHub](https://github.com/mathoose/public-playground/tree/main/gridshelf)
 
