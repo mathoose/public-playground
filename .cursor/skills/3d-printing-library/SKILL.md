@@ -7,11 +7,17 @@ description: Add a printable project to the 3D printing library so it shows up u
 
 Every printable project is a card on the hub. The hub opens on **Latest**, sorted newest first. Do not hand-order the cards.
 
-## Google Drive
+## Google Drive and explainers
 
-When a print is ready, link the Drive folder, the file to print, and the explainer. The explainer is the instruction sheet.
+When a print is ready, always link the Google Drive files. Put the links in the reply and on the hub card. People use these, not a bare GitHub path.
 
-The folder holds the print and the explainer. A print file is an STL or a 3MF. Source code and G-code are not exports. Do not upload `.py`, `.js`, or `.gcode`. They crowd the folder. A sliced plate, when you include one, is the `.gcode.3mf` only.
+- The Drive folder.
+- Each file to print (the 3MF or the STL).
+- The explainer. The instruction sheet (PDF or PNG) stays with the files.
+
+Source code and G-code are not exports. Do not upload `.py`, `.js`, or `.gcode`. They crowd the folder. A sliced plate, when you include one, is the `.gcode.3mf` only.
+
+If the file is on Drive, link that Drive file. A folder with no explainer is incomplete. Do the explainer in the ridge-test shape: what to print, the picture, the steps, and what to report back.
 
 ## Add the project
 
